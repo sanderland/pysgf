@@ -222,10 +222,43 @@ def test_foxwq():
             assert 1 == len(node.children)
             node = node.children[0]
 
-
 def test_foxwq_without_ruleset_uses_default_komi():
     root = GoGame.parse("(;GM[1]AP[foxwq])")
     assert 6.5 == root.komi
+
+def test_txwq():
+    cases = [
+        # Chinese rules: hundredths of a stone -> points (x2 / 100)
+        ("(;GM[1]AP[TXWQ]RU[Chinese]KM[375])", 7.5),
+        ("(;GM[1]AP[TXWQ:1.0]RU[Chinese]KM[325])", 6.5),
+        ("(;GM[1]AP[txwq]RU[cn]KM[275])", 5.5),
+        ("(;GM[1]AP[TXWQ]RU[Chinese]KM[-375])", -7.5),
+        ("(;GM[1]AP[TXWQ]RU[Chinese]KM[ 375 ])", 7.5),
+        # Japanese / Korean rules: hundredths of a point -> points (/ 100)
+        ("(;GM[1]AP[TXWQ]RU[Japanese]KM[650])", 6.5),
+        ("(;GM[1]AP[TXWQ]RU[Korean]KM[550])", 5.5),
+        ("(;GM[1]AP[TXWQ]RU[Japanese]KM[6.5])", 6.5),
+        ("(;GM[1]AP[TXWQ]HA[2]KM[0])", 0.0),
+        # Legacy TXWQ exports without AP tag
+        ("(;GM[1]RU[Chinese]KM[375])", 7.5),
+        ("(;GM[1]RU[Japanese]KM[650])", 6.5),
+        # Already normalized or non-25-multiple komi remains unchanged
+        ("(;GM[1]AP[TXWQ]RU[Chinese]KM[7.5])", 7.5),
+        ("(;GM[1]AP[TXWQ]RU[Chinese]KM[101])", 101.0),
+        ("(;GM[1]KM[101])", 101.0),
+        # Other applications with large KM values are not converted
+        ("(;GM[1]AP[Sabaki:0.52.2]RU[Chinese]KM[375])", 375.0),
+        # Missing, empty, or malformed KM falls back to 6.5
+        ("(;GM[1]AP[TXWQ])", 6.5),
+        ("(;GM[1]AP[TXWQ]KM[])", 6.5),
+        ("(;GM[1]AP[TXWQ]KM[garbage])", 6.5),
+        ("(;GM[1]KM[])", 6.5),
+    ]
+
+    for sgf, expected_komi in cases:
+        assert expected_komi == GoGame.parse(sgf).komi, f"Failed for {sgf}"
+
+
 
 
 def test_komi_and_handicap():
