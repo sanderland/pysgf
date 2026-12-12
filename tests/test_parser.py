@@ -227,36 +227,36 @@ def test_foxwq_without_ruleset_uses_default_komi():
     assert 6.5 == root.komi
 
 def test_txwq():
-    cases = [
-        # Chinese rules: hundredths of a stone -> points (x2 / 100)
-        ("(;GM[1]AP[TXWQ]RU[Chinese]KM[375])", 7.5),
-        ("(;GM[1]AP[TXWQ:1.0]RU[Chinese]KM[325])", 6.5),
-        ("(;GM[1]AP[txwq]RU[cn]KM[275])", 5.5),
-        ("(;GM[1]AP[TXWQ]RU[Chinese]KM[-375])", -7.5),
-        ("(;GM[1]AP[TXWQ]RU[Chinese]KM[ 375 ])", 7.5),
-        # Japanese / Korean rules: hundredths of a point -> points (/ 100)
-        ("(;GM[1]AP[TXWQ]RU[Japanese]KM[650])", 6.5),
-        ("(;GM[1]AP[TXWQ]RU[Korean]KM[550])", 5.5),
-        ("(;GM[1]AP[TXWQ]RU[Japanese]KM[6.5])", 6.5),
-        ("(;GM[1]AP[TXWQ]HA[2]KM[0])", 0.0),
-        # Legacy TXWQ exports without AP tag
-        ("(;GM[1]RU[Chinese]KM[375])", 7.5),
-        ("(;GM[1]RU[Japanese]KM[650])", 6.5),
-        # Already normalized or non-25-multiple komi remains unchanged
-        ("(;GM[1]AP[TXWQ]RU[Chinese]KM[7.5])", 7.5),
-        ("(;GM[1]AP[TXWQ]RU[Chinese]KM[101])", 101.0),
-        ("(;GM[1]KM[101])", 101.0),
-        # Other applications with large KM values are not converted
-        ("(;GM[1]AP[Sabaki:0.52.2]RU[Chinese]KM[375])", 375.0),
-        # Missing, empty, or malformed KM falls back to 6.5
-        ("(;GM[1]AP[TXWQ])", 6.5),
-        ("(;GM[1]AP[TXWQ]KM[])", 6.5),
-        ("(;GM[1]AP[TXWQ]KM[garbage])", 6.5),
-        ("(;GM[1]KM[])", 6.5),
-    ]
+    # Explicit TXWQ across rulesets (Chinese/CN: hundredths of a stone; others: hundredths of a point)
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese]KM[375])").komi == 7.5
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[CN]KM[375])").komi == 7.5
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[Japanese]KM[650])").komi == 6.5
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[Korean]KM[650])").komi == 6.5
 
-    for sgf, expected_komi in cases:
-        assert expected_komi == GoGame.parse(sgf).komi, f"Failed for {sgf}"
+    # Versioned and mixed-case AP/RU tags
+    assert GoGame.parse_sgf("(;AP[TXWQ:1.0]RU[Chinese]KM[375])").komi == 7.5
+    assert GoGame.parse_sgf("(;AP[TXWQ:2.3.1]RU[Japanese]KM[650])").komi == 6.5
+    assert GoGame.parse_sgf("(;AP[txwq]RU[chinese]KM[375])").komi == 7.5
+    assert GoGame.parse_sgf("(;AP[TxWq:1.0]RU[cn]KM[375])").komi == 7.5
+
+    # Negative, zero, already-normalized, and excluded TXWQ values
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese]KM[-375])").komi == -7.5
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese]KM[0])").komi == 0.0
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese]KM[7.5])").komi == 7.5
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese]KM[50])").komi == 50.0
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese]KM[370])").komi == 370.0
+
+    # Missing, empty, or non-TXWQ AP values stay unchanged
+    assert GoGame.parse_sgf("(;RU[Chinese]KM[375])").komi == 375.0
+    assert GoGame.parse_sgf("(;AP[]RU[Chinese]KM[375])").komi == 375.0
+    assert GoGame.parse_sgf("(;AP[Sabaki:0.52.2]RU[Chinese]KM[375])").komi == 375.0
+
+    # Invalid or empty KM falls back to 6.5; absent KM is not inserted
+    assert GoGame.parse_sgf("(;AP[TXWQ]KM[])").get_property("KM") == 6.5
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese]KM[])").get_property("KM") == 6.5
+    assert GoGame.parse_sgf("(;AP[TXWQ]KM[invalid])").get_property("KM") == 6.5
+    assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese])").get_property("KM") is None
+
 
 
 

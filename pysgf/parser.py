@@ -453,8 +453,7 @@ class BaseGoGame(Generic[NodeT]):
             root.set_property("KM", corrected_komi)
         # Tencent Weiqi (TXWQ) scales komi by 100: hundredths of a stone for Chinese rules
         # (x2 to points), and hundredths of a point for Japanese/Korean rules (e.g., 375 -> 7.5, 650 -> 6.5).
-        # Older TXWQ exports may omit the AP property altogether.
-        elif "txwq" in ap_list or not any(ap_list):
+        elif "txwq" in ap_list:
             raw_km = root.get_property("KM")
             if raw_km is not None:
                 try:
@@ -463,7 +462,6 @@ class BaseGoGame(Generic[NodeT]):
                         factor = 2 if is_chinese else 1
                         root.set_property("KM", km * factor / 100)
                 except (ValueError, TypeError):
-                    if "txwq" in ap_list:
                         root.set_property("KM", 6.5)
         return game
 
