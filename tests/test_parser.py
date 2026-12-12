@@ -226,6 +226,7 @@ def test_foxwq_without_ruleset_uses_default_komi():
     root = GoGame.parse("(;GM[1]AP[foxwq])")
     assert 6.5 == root.komi
 
+
 def test_txwq():
     # Explicit TXWQ across rulesets (Chinese/CN: hundredths of a stone; others: hundredths of a point)
     assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese]KM[375])").komi == 7.5
@@ -256,9 +257,6 @@ def test_txwq():
     assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese]KM[])").get_property("KM") == 6.5
     assert GoGame.parse_sgf("(;AP[TXWQ]KM[invalid])").get_property("KM") == 6.5
     assert GoGame.parse_sgf("(;AP[TXWQ]RU[Chinese])").get_property("KM") is None
-
-
-
 
 
 def test_komi_and_handicap():
