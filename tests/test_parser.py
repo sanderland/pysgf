@@ -222,6 +222,7 @@ def test_foxwq():
             assert 1 == len(node.children)
             node = node.children[0]
 
+
 def test_foxwq_without_ruleset_uses_default_komi():
     root = GoGame.parse("(;GM[1]AP[foxwq])")
     assert 6.5 == root.komi
