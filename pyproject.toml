@@ -1,6 +1,6 @@
 [project]
 name = "pysgf"
-version = "1.0.1"
+version = "1.1.0"
 description = "Simple parser for Go game records (SGF, NGF, GIB)"
 authors = [{ name = "Sander Land" }]
 requires-python = ">=3.11"
