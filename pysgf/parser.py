@@ -438,14 +438,31 @@ class BaseGoGame(Generic[NodeT]):
         clipped_str = match.group() if match else input_str
         game = cls(clipped_str)
         root = game.root
-        if "foxwq" in root.get_list_property("AP", []):
+
+        ap_list = [ap.split(":", 1)[0].lower() for ap in root.get_list_property("AP", [])]
+        ru = (root.get_property("RU") or "").lower()
+        is_chinese = ru in ("chinese", "cn")
+
+        if "foxwq" in ap_list:
             if int(root.get_property("HA", 0)) >= 1:
                 corrected_komi = 0.5
-            elif root.get_property("RU", "japanese").lower() in ["chinese", "cn"]:
+            elif is_chinese:
                 corrected_komi = 7.5
             else:
                 corrected_komi = 6.5
             root.set_property("KM", corrected_komi)
+        # Tencent Weiqi (TXWQ) scales komi by 100: hundredths of a stone for Chinese rules
+        # (x2 to points), and hundredths of a point for Japanese/Korean rules (e.g., 375 -> 7.5, 650 -> 6.5).
+        elif "txwq" in ap_list:
+            raw_km = root.get_property("KM")
+            if raw_km is not None:
+                try:
+                    km = float(raw_km)
+                    if abs(km) >= 100 and km % 25 == 0:
+                        factor = 2 if is_chinese else 1
+                        root.set_property("KM", km * factor / 100)
+                except (ValueError, TypeError):
+                        root.set_property("KM", 6.5)
         return game
 
     def __init__(self, contents: str):
